@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Hotwire CAM</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="bar">
+    <div class="identity"><span class="logo" aria-hidden="true">╱</span><h1>Hotwire CAM</h1></div>
+    <button type="button" id="export" class="accent" disabled>Download G-code</button>
+  </header>
+  <main>
+    <form id="setup" class="panel">
+      <section>
+        <h2>Part geometry</h2>
+        <label>Source <select id="source">
+          <option value="wing">Example · Tapered wing</option>
+          <option value="body">Example · Fuselage loft</option>
+          <option value="custom" disabled>Imported sections</option>
+        </select></label>
+        <div class="actions"><label class="file button">Import sections<input id="part-file" type="file" accept=".json,application/json"></label><button id="save-part" type="button">Save JSON</button></div>
+        <p id="part-info" class="hint"></p>
+      </section>
+      <section>
+        <h2>Machine</h2>
+        <label>Configuration <select id="mode">
+          <option value="3">3 axes · Shared vertical</option>
+          <option value="4" selected>4 axes · Dual tower</option>
+          <option value="5">5 axes · CNC cutter</option>
+          <option value="custom" disabled>Custom machine</option>
+        </select></label>
+        <div class="fields">
+          <label>Guide span (mm)<input name="guideSpan" type="number" min="1" step="any" required></label>
+          <label>Stock span (mm)<input name="maxStockSpan" type="number" min="1" step="any" required></label>
+          <label>Guide clearance (mm)<input name="clearance" type="number" min="0.01" step="any" required></label>
+          <label>Max wire length (mm)<input name="maxWireLength" type="number" min="1" step="any" required></label>
+        </div>
+        <details>
+          <summary>Axis limits and mappings</summary>
+          <label class="mapping-label">Machine profile JSON<textarea id="mapping" rows="10" spellcheck="false"></textarea></label>
+          <div class="actions"><button id="apply-map" type="button">Apply profile</button><button id="save-map" type="button">Save JSON</button></div>
+          <label class="file button full">Import machine JSON<input id="machine-file" type="file" accept=".json,application/json"></label>
+        </details>
+      </section>
+      <section>
+        <h2>Cut settings</h2>
+        <div class="fields">
+          <label>Feed (mm/min)<input name="feed" type="number" min="0.01" step="any" required></label>
+          <label>Tolerance (mm)<input name="tolerance" type="number" min="0.001" step="any" required></label>
+          <label>Stock margin (mm)<input name="stockMargin" type="number" min="0.01" step="any" required></label>
+          <label>Rotary index (°)<input name="index" type="number" step="any" required></label>
+          <label>X offset (mm)<input name="offsetX" type="number" step="any" required></label>
+          <label>Y offset (mm)<input name="offsetY" type="number" step="any" required></label>
+          <label>Rotary swing (°)<input name="swing" type="number" min="-180" max="180" step="any" required></label>
+        </div>
+        <label class="check"><input name="heat" type="checkbox"> Include heater commands</label>
+        <div class="fields" id="heater-fields" hidden>
+          <label>Controller S value<input name="power" type="number" min="1" max="1000" step="1" required></label>
+          <label>Preheat (s)<input name="dwell" type="number" min="0" step="any" required></label>
+        </div>
+      </section>
+      <button type="submit" class="primary" id="calculate">Calculate toolpath</button>
+    </form>
+
+    <div class="workspace">
+      <section class="panel viewer">
+        <div class="panel-head">
+          <div><h2>Toolpath preview</h2><p id="preview-caption" class="hint">Load a part and calculate its toolpath.</p></div>
+          <div class="views" role="group" aria-label="Camera view">
+            <button type="button" data-view="iso" aria-pressed="true">3D</button>
+            <button type="button" data-view="top" aria-pressed="false">Top</button>
+            <button type="button" data-view="end" aria-pressed="false">End</button>
+          </div>
+        </div>
+        <div class="viewport">
+          <canvas id="preview" aria-label="Wire path and input loft"></canvas>
+          <div class="legend"><span>Target loft</span><span>Wire path</span><span>Active wire</span></div>
+        </div>
+        <div class="timeline">
+          <button type="button" id="play" aria-label="Play preview" disabled>Play</button>
+          <input id="scrub" aria-label="Toolpath step" type="range" min="0" max="0" value="0" disabled>
+          <output id="frame">—</output>
+        </div>
+      </section>
+      <section class="panel review">
+        <div class="panel-head"><h2>Manufacturability</h2><span id="badge" class="badge">Pending</span></div>
+        <p id="status" role="status"></p>
+        <ul id="issues"></ul>
+        <div id="pieces" class="pieces"></div>
+        <div id="summary" class="summary"></div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
