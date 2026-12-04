@@ -11,4 +11,4 @@ The manual version uses a PVC H-frame, passive spring tensioning, paired profile
 
 ## CNC software
 
-[Hotwire CAM](cam/README.md) generates G-code for configurable three-, four- and five-axis straight-wire cutters. It includes a local GUI, wire path playback and section split recommendations. [Firmware interface](firmware/README.md) describes the planned controller integration.
+[Hotwire CAM](cam/README.md) generates G-code for configurable three-, four- and five-axis straight-wire cutters. It includes desktop and browser interfaces, wire path playback and section split recommendations. [Firmware interface](firmware/README.md) describes the planned controller integration.

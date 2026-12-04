@@ -1,10 +1,29 @@
 # Hotwire CAM
 
-Hotwire CAM plans straight-wire cuts from matching cross-sections. It runs locally in a browser and exports one G-code program per blank. The planner and postprocessor are JavaScript modules independent of the interface. The app does not connect to the controller.
+Hotwire CAM plans straight-wire cuts from matching cross-sections. It runs as a desktop app or in a local browser and exports one G-code program per blank. The planner and postprocessor are JavaScript modules independent of the interface. The app does not connect to the controller.
 
-## Run
+## Desktop app
 
-From the repository root, start a local server with Python 3:
+To launch from source, use Node.js 22.12 or newer. Run these commands from the repository root.
+
+```sh
+npm ci --prefix cam
+npm start --prefix cam
+```
+
+The desktop app runs offline after setup. Use **Save G-code** to select the destination for the current cut in the system save dialog. JSON imports and exports use the same format as the browser app. The desktop build includes the same planner, preview and postprocessor.
+
+To create a standalone build for your current platform, run `npm run package --prefix cam`. Use the following command for Windows x64.
+
+```sh
+npm run package --prefix cam -- --platform=win32 --arch=x64
+```
+
+Pass `--overwrite` after `--` to replace an existing build for the same platform. The build is written to `cam/dist/`. On Windows, keep the package directory together and run `Hotwire CAM.exe`. On macOS, open the `Hotwire CAM.app` bundle. On Linux, launch the `Hotwire CAM` executable from its package directory. The packages are unsigned development builds.
+
+## Browser app
+
+From the repository root, start a local server with Python 3.
 
 ```sh
 python3 -m http.server 8000 --bind 127.0.0.1 --directory cam

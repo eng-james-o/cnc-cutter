@@ -4,6 +4,7 @@ import { defaultOptions, gcode, validate } from "./planner.js";
 
 const get = id => document.getElementById(id);
 const form = get("setup");
+if (location.protocol === "hotwire:") get("export").textContent = "Save G-code";
 const input = name => form.elements.namedItem(name);
 const preview = createPreview(get("preview"));
 const machineFields = ["guideSpan", "maxStockSpan", "clearance", "maxWireLength"];
