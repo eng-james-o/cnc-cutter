@@ -155,13 +155,15 @@ async function readJson(event, apply) {
   const field = event.target;
   const file = field.files[0];
   if (!file) return;
+  field.value = "";
+  invalidate("Reading the selected JSON file…");
+  const importJob = job;
   try {
     if (file.size > 2_000_000) throw new Error("The JSON file exceeds 2 MB.");
-    apply(JSON.parse(await file.text()));
+    const contents = await file.text();
+    if (importJob === job) apply(JSON.parse(contents));
   } catch (error) {
-    invalidate(error.message);
-  } finally {
-    field.value = "";
+    if (importJob === job) invalidate(error.message);
   }
 }
 
